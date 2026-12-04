@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>School Dashboard</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; text-align: center; }
+    button { padding: 10px 20px; background: #dc3545; color: white; border: none; border-radius: 5px; }
+  </style>
+</head>
+<body>
+  <h2 id="welcomeText">Welcome!</h2>
+  <p id="roleText"></p>
+  <button onclick="logout()">Logout</button>
+
+  <script>
+    const user = JSON.parse(localStorage.getItem("schoolUser"));
+    if (!user) {
+      window.location.href = "index.html"; // Bina login ke koi nahi khol payega
+    } else {
+      document.getElementById("welcomeText").innerText = "Welcome, " + user.name + " (" + user.userId + ")";
+      document.getElementById("roleText").innerText = "Role: " + user.role;
+    }
+
+    function logout() {
+      localStorage.removeItem("schoolUser");
+      window.location.href = "index.html";
+    }
+  </script>
+</body>
+</html>
