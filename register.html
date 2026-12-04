@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Register - Role-Based Auth</title>
+  <title>Register - Custom ID Auth</title>
   <style>
     body { font-family: Arial, sans-serif; display: flex; justify-content: center; margin-top: 50px; }
     .box { width: 300px; padding: 20px; border: 1px solid #ccc; border-radius: 8px; }
@@ -14,7 +14,13 @@
 
 <div class="box">
   <h2>Register</h2>
-  <input type="email" id="email" placeholder="Email" required>
+  <!-- 1. Custom ID Field -->
+  <input type="text" id="customId" placeholder="Custom ID (e.g. rahul123)" required>
+  
+  <!-- 2. Original Email (Basic Info) -->
+  <input type="email" id="originalEmail" placeholder="Enter your original email ID" required>
+  
+  <!-- 3. Password -->
   <input type="password" id="password" placeholder="Password" required>
   
   <select id="role">
@@ -52,21 +58,34 @@
   const statusText = document.getElementById("status");
 
   document.getElementById("signupBtn").addEventListener("click", async () => {
-    const email = document.getElementById("email").value;
+    // Space hatakar lowercase mein convert karein
+    const rawCustomId = document.getElementById("customId").value.trim().toLowerCase();
+    const originalEmail = document.getElementById("originalEmail").value.trim();
     const password = document.getElementById("password").value;
     const role = document.getElementById("role").value;
 
+    if (!rawCustomId || !originalEmail || !password) {
+      statusText.innerText = "Please fill all fields!";
+      return;
+    }
+
+    // Custom ID ke peeche @gmail.com add karein (agar user ne pehle se nahi likha hai)
+    const authEmail = rawCustomId.includes("@") ? rawCustomId : `${rawCustomId}@gmail.com`;
+
     try {
-      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+      // Firebase Auth mein Custom ID wale email se account banayein
+      const userCredential = await createUserWithEmailAndPassword(auth, authEmail, password);
       const user = userCredential.user;
 
-      // Firestore mein user ka role save karein
+      // Firestore mein Custom ID, Original Email (basic info) aur Role save karein
       await setDoc(doc(db, "users", user.uid), {
-        email: email,
+        customId: rawCustomId,
+        authEmail: authEmail,
+        originalEmail: originalEmail,
         role: role
       });
 
-      statusText.innerText = "Account created as " + role + "! Redirecting to login...";
+      statusText.innerText = "Account created with ID: " + rawCustomId + "! Redirecting...";
       setTimeout(() => {
         window.location.href = "./login.html";
       }, 1500);
