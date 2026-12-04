@@ -14,7 +14,8 @@
 
 <div class="box">
   <h2>Login</h2>
-  <input type="email" id="email" placeholder="Email" required>
+  <!-- Custom ID Field -->
+  <input type="text" id="customId" placeholder="Custom ID" required>
   <input type="password" id="password" placeholder="Password" required>
 
   <button id="loginBtn">Login</button>
@@ -47,8 +48,16 @@
   const statusText = document.getElementById("status");
 
   document.getElementById("loginBtn").addEventListener("click", async () => {
-    const email = document.getElementById("email").value;
+    // User jo bhi Custom ID dale, usse clean karke auto @gmail.com jodein
+    const rawCustomId = document.getElementById("customId").value.trim().toLowerCase().split("@")[0];
     const password = document.getElementById("password").value;
+
+    if (!rawCustomId || !password) {
+      statusText.innerText = "Please enter Custom ID and Password!";
+      return;
+    }
+
+    const email = `${rawCustomId}@gmail.com`;
 
     try {
       const userCredential = await signInWithEmailAndPassword(auth, email, password);
@@ -68,6 +77,7 @@
       } else {
         // AUTO-RECOVERY
         await setDoc(docRef, {
+          customId: rawCustomId,
           email: user.email,
           role: "user"
         });
