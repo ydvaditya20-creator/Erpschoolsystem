@@ -11,6 +11,7 @@
     </style>
 </head>
 <body>
+    <!-- Login Box -->
     <div id="login-box">
         <h2>लॉगिन करें</h2>
         <input type="text" id="login-id" placeholder="आपकी Custom ID" />
@@ -20,6 +21,7 @@
         <p>नया यूजर? <a href="register.html">रजिस्टर करें</a></p>
     </div>
 
+    <!-- Forgot Password Box -->
     <div id="forgot-box" style="display:none;">
         <h2>पासवर्ड रीसेट करें</h2>
         <div id="f-step1">
@@ -28,8 +30,8 @@
             <button id="f-send-otp">रजिस्टर्ड नंबर पर OTP भेजें</button>
         </div>
         <div id="f-step2" style="display:none;">
-            <input type="text" id="f-otp" placeholder="OTP डालें" />
-            <input type="password" id="f-new-pass" placeholder="नया पासवर्ड डालें" />
+            <input type="text" id="f-otp" placeholder="6-अंकों का OTP डालें" />
+            <input type="password" id="f-new-pass" placeholder="नया पासवर्ड डालें (कम से कम 6 अक्षर)" />
             <button id="f-reset-btn">पासवर्ड बदलें</button>
         </div>
         <p><span class="link" id="show-login">वापस लॉगिन पर जाएं</span></p>
@@ -40,6 +42,7 @@
         import { signInWithEmailAndPassword, RecaptchaVerifier, signInWithPhoneNumber, updatePassword } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
         import { doc, getDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
+        // स्क्रीन बदलने के लिए
         document.getElementById('show-forgot').onclick = () => {
             document.getElementById('login-box').style.display = 'none';
             document.getElementById('forgot-box').style.display = 'block';
@@ -49,42 +52,64 @@
             document.getElementById('login-box').style.display = 'block';
         };
 
+        // सामान्य लॉगिन
         document.getElementById('login-btn').onclick = async () => {
             const id = document.getElementById('login-id').value.trim().toLowerCase();
             const pass = document.getElementById('login-pass').value;
+            
+            if (!id || !pass) return alert("कृपया Custom ID और पासवर्ड दोनों डालें!");
+
             try {
                 await signInWithEmailAndPassword(auth, `${id}@myapp.com`, pass);
                 sessionStorage.setItem("userId", id);
                 window.location.href = "dashboard.html";
-            } catch (e) { alert("गलत ID या पासवर्ड!"); }
+            } catch (e) { 
+                alert("गलत ID या पासवर्ड!"); 
+            }
         };
 
-        window.recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', { 'size': 'invisible' });
+        // Forgot Password लॉजिक
         let fConfirmRes;
 
         document.getElementById('f-send-otp').onclick = async () => {
             const id = document.getElementById('f-id').value.trim().toLowerCase();
+            if (!id) return alert("कृपया अपनी Custom ID डालें!");
+
             try {
                 const userDoc = await getDoc(doc(db, "users", id));
                 if (!userDoc.exists()) return alert("यह Custom ID नहीं मिली!");
+
+                // ReCaptcha को यहीं इनिशियलाइज़ करें ताकि hidden div की समस्या न हो
+                if (!window.recaptchaVerifier) {
+                    window.recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', { 'size': 'invisible' });
+                }
 
                 const phone = userDoc.data().phone;
                 fConfirmRes = await signInWithPhoneNumber(auth, phone, window.recaptchaVerifier);
                 alert("आपके नंबर (" + phone + ") पर OTP भेजा गया है!");
                 document.getElementById('f-step1').style.display = 'none';
                 document.getElementById('f-step2').style.display = 'block';
-            } catch (e) { alert(e.message); }
+            } catch (e) { 
+                alert("त्रुटि: " + e.message); 
+            }
         };
 
         document.getElementById('f-reset-btn').onclick = async () => {
-            const otp = document.getElementById('f-otp').value;
+            const otp = document.getElementById('f-otp').value.trim();
             const newPass = document.getElementById('f-new-pass').value;
+
+            if (!otp || newPass.length < 6) {
+                return alert("सही OTP और कम से कम 6 अक्षरों का नया पासवर्ड डालें!");
+            }
+
             try {
                 const res = await fConfirmRes.confirm(otp);
                 await updatePassword(res.user, newPass);
                 alert("पासवर्ड सफलतापूर्वक बदल गया! अब नए पासवर्ड से लॉगिन करें।");
                 location.reload();
-            } catch (e) { alert("त्रुटि: " + e.message); }
+            } catch (e) { 
+                alert("त्रुटि: " + e.message); 
+            }
         };
     </script>
 </body>
