@@ -21,7 +21,7 @@
 
         document.getElementById('logout-btn').onclick = async () => {
             await signOut(auth);
-            sessionStorage.removeItem("userId");
+            localStorage.removeItem("userId");
             window.location.href = "index.html";
         };
     </script>
