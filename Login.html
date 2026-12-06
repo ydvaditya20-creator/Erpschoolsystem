@@ -11,7 +11,6 @@
     </style>
 </head>
 <body>
-    <!-- Login Section -->
     <div id="login-box">
         <h2>लॉगिन करें</h2>
         <input type="text" id="login-id" placeholder="आपकी Custom ID" />
@@ -21,7 +20,6 @@
         <p>नया यूजर? <a href="register.html">रजिस्टर करें</a></p>
     </div>
 
-    <!-- Forgot Password Section -->
     <div id="forgot-box" style="display:none;">
         <h2>पासवर्ड रीसेट करें</h2>
         <div id="f-step1">
@@ -39,10 +37,9 @@
 
     <script type="module">
         import { auth, db } from './firebase-config.js';
-        import { signInWithEmailAndPassword, RecaptchaVerifier, signInWithPhoneNumber, updatePassword } from "https://gstatic.com";
-        import { doc, getDoc } from "https://gstatic.com";
+        import { signInWithEmailAndPassword, RecaptchaVerifier, signInWithPhoneNumber, updatePassword } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+        import { doc, getDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
-        // बॉक्स बदलने के लिए
         document.getElementById('show-forgot').onclick = () => {
             document.getElementById('login-box').style.display = 'none';
             document.getElementById('forgot-box').style.display = 'block';
@@ -52,7 +49,6 @@
             document.getElementById('login-box').style.display = 'block';
         };
 
-        // सामान्य लॉगिन
         document.getElementById('login-btn').onclick = async () => {
             const id = document.getElementById('login-id').value.trim().toLowerCase();
             const pass = document.getElementById('login-pass').value;
@@ -63,17 +59,15 @@
             } catch (e) { alert("गलत ID या पासवर्ड!"); }
         };
 
-        // Forgot Password लॉजिक
         window.recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', { 'size': 'invisible' });
         let fConfirmRes;
 
         document.getElementById('f-send-otp').onclick = async () => {
             const id = document.getElementById('f-id').value.trim().toLowerCase();
             try {
-                // Firestore से यूजर का फोन नंबर निकालें
                 const userDoc = await getDoc(doc(db, "users", id));
                 if (!userDoc.exists()) return alert("यह Custom ID नहीं मिली!");
-                
+
                 const phone = userDoc.data().phone;
                 fConfirmRes = await signInWithPhoneNumber(auth, phone, window.recaptchaVerifier);
                 alert("आपके नंबर (" + phone + ") पर OTP भेजा गया है!");
