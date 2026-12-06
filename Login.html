@@ -54,7 +54,7 @@
             const pass = document.getElementById('login-pass').value;
             try {
                 await signInWithEmailAndPassword(auth, `${id}@myapp.com`, pass);
-                localStorage.setItem("userId", id);
+                sessionStorage.setItem("userId", id);
                 window.location.href = "dashboard.html";
             } catch (e) { alert("गलत ID या पासवर्ड!"); }
         };
