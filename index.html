@@ -11,7 +11,7 @@
     </style>
 </head>
 <body>
-    <!-- Login Box -->kk
+    <!-- Login Box -->kkk
     <div id="login-box">
         <h2>लॉगिन करें k</h2>
         <input type="text" id="login-id" placeholder="आपकी Custom ID" />
@@ -61,7 +61,7 @@
 
             try {
                 await signInWithEmailAndPassword(auth, `${id}@myapp.com`, pass);
-                localStorage.setItem("userId", id);
+                sessionStorage.setItem("userId", id);
                 window.location.href = "dashboard.html";
             } catch (e) { 
                 alert("गलत ID या पासवर्ड!"); 
