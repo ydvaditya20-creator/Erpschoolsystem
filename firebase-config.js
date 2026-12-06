@@ -19,4 +19,4 @@ const db = getFirestore(app);
 
 export { app, auth, db };
 
-setPersistence(auth, browserSessionPersistence);
+
