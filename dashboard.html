@@ -1,32 +1,29 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hi">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>School Dashboard</title>
-  <style>
-    body { font-family: Arial, sans-serif; padding: 20px; text-align: center; }
-    button { padding: 10px 20px; background: #dc3545; color: white; border: none; border-radius: 5px; }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard</title>
 </head>
-<body>
-  <h2 id="welcomeText">Welcome!</h2>
-  <p id="roleText"></p>
-  <button onclick="logout()">Logout</button>
+<body style="font-family: sans-serif; text-align: center; margin-top: 50px;">
+    <h2>स्वागत है, <span id="user-display"></span>!</h2>
+    <p>आप सफलतापूर्वक लॉगिन हो चुके हैं।</p>
+    <button id="logout-btn" style="padding: 10px 20px;">लॉगआउट</button>
 
-  <script>
-    const user = JSON.parse(localStorage.getItem("schoolUser"));
-    if (!user) {
-      window.location.href = "index.html"; // Bina login ke koi nahi khol payega
-    } else {
-      document.getElementById("welcomeText").innerText = "Welcome, " + user.name + " (" + user.userId + ")";
-      document.getElementById("roleText").innerText = "Role: " + user.role;
-    }
+    <script type="module">
+        import { auth } from './firebase-config.js';
+        import { signOut, onAuthStateChanged } from "https://gstatic.com";
 
-    function logout() {
-      localStorage.removeItem("schoolUser");
-      window.location.href = "index.html";
-    }
-  </script>
+        onAuthStateChanged(auth, (user) => {
+            if (!user) window.location.href = "index.html";
+            else document.getElementById('user-display').innerText = localStorage.getItem("userId") || "User";
+        });
+
+        document.getElementById('logout-btn').onclick = async () => {
+            await signOut(auth);
+            localStorage.removeItem("userId");
+            window.location.href = "index.html";
+        };
+    </script>
 </body>
 </html>
