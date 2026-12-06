@@ -9,7 +9,7 @@ const firebaseConfig = {
   projectId: "login-17d67",
   storageBucket: "login-17d67.firebasestorage.app",
   messagingSenderId: "805328842530",
-  appId: "1:805328842530:web:ed6182cd8eb4a4b605bf7b",
+  appId: "1:805328842530:web:ed6182cb8eb4a4b605bf7b",
   measurementId: "G-DLKZLCP1R9"
 };
 
@@ -18,6 +18,3 @@ const auth = getAuth(app);
 const db = getFirestore(app);
 
 export { app, auth, db };
-
-
-setPersistence(auth, browserSessionPersistence);
