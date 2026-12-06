@@ -1,112 +1,67 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="hi">
 <head>
-  <meta charset="UTF-8">
-  <title>Register - Custom ID Auth</title>
-  <style>
-    body { font-family: Arial, sans-serif; display: flex; justify-content: center; margin-top: 50px; }
-    .box { width: 300px; padding: 20px; border: 1px solid #ccc; border-radius: 8px; }
-    input, select, button { width: 100%; margin: 8px 0; padding: 8px; box-sizing: border-box; }
-    .link { text-align: center; margin-top: 10px; font-size: 14px; }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register</title>
+    <style>
+        body { font-family: sans-serif; max-width: 380px; margin: 40px auto; padding: 15px; }
+        input, button { width: 100%; padding: 10px; margin: 8px 0; box-sizing: border-box; }
+    </style>
 </head>
 <body>
+    <h2>रजिस्टर करें</h2>
+    <div id="step1">
+        <input type="text" id="phone" placeholder="+919999999999" />
+        <div id="recaptcha-container"></div>
+        <button id="send-otp">OTP भेजें</button>
+    </div>
 
-<div class="box">
-  <h2>Register</h2>
-  <!-- 1. Custom ID Field -->
-  <input type="text" id="customId" placeholder="Custom ID (e.g. rahul123)" required>
-  
-  <!-- 2. Original Email (Basic Info) -->
-  <input type="email" id="originalEmail" placeholder="Enter your original email ID" required>
-  
-  <!-- 3. Custom OTP PIN -->
-  <input type="text" id="otp" placeholder="Set your secret OTP PIN" required>
-  
-  <input type="password" id="password" placeholder="Password" required>
-  
-  <select id="role">
-    <option value="user">User</option>
-    <option value="admin">Admin</option>
-  </select>
+    <div id="step2" style="display:none;">
+        <input type="text" id="otp" placeholder="6-अंकों का OTP" />
+        <input type="text" id="custom-id" placeholder="Custom ID बनाएं (उदा. amit01)" />
+        <input type="password" id="password" placeholder="नया पासवर्ड (कम से कम 6 अक्षर)" />
+        <button id="register-btn">अकाउंट बनाएं</button>
+    </div>
+    <p>अकाउंट है? <a href="index.html">लॉगिन करें</a></p>
 
-  <button id="signupBtn">Register</button>
-  <p id="status"></p>
-  <div class="link">
-    Already have an account? <a href="./login.html">Login here</a>
-  </div>
-</div>
+    <script type="module">
+        import { auth, db } from './firebase-config.js';
+        import { RecaptchaVerifier, signInWithPhoneNumber, EmailAuthProvider, linkWithCredential } from "https://gstatic.com";
+        import { doc, setDoc, getDoc } from "https://gstatic.com";
 
-<script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-  import { getAuth, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-  import { getFirestore, doc, setDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+        window.recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', { 'size': 'invisible' });
+        let confirmRes;
 
-  const firebaseConfig = {
-    apiKey: "AIzaSyBElSlQCCJ-F-pWZjF5K06ROUITDe5Roqk",
-    authDomain: "login-17d67.firebaseapp.com",
-    databaseURL: "https://login-17d67-default-rtdb.asia-southeast1.firebasedatabase.app",
-    projectId: "login-17d67",
-    storageBucket: "login-17d67.firebasestorage.app",
-    messagingSenderId: "805328842530",
-    appId: "1:805328842530:web:ed6182cd8eb4a4b605bf7b",
-    measurementId: "G-DLKZLCP1R9"
-  };
+        document.getElementById('send-otp').onclick = async () => {
+            try {
+                confirmRes = await signInWithPhoneNumber(auth, document.getElementById('phone').value, window.recaptchaVerifier);
+                alert("OTP भेजा गया!");
+                document.getElementById('step1').style.display = 'none';
+                document.getElementById('step2').style.display = 'block';
+            } catch (e) { alert(e.message); }
+        };
 
-  const app = initializeApp(firebaseConfig);
-  const auth = getAuth(app);
-  const db = getFirestore(app);
+        document.getElementById('register-btn').onclick = async () => {
+            const customId = document.getElementById('custom-id').value.trim().toLowerCase();
+            const pass = document.getElementById('password').value;
+            try {
+                const check = await getDoc(doc(db, "users", customId));
+                if (check.exists()) return alert("यह ID पहले से ली जा चुकी है!");
 
-  const statusText = document.getElementById("status");
+                const res = await confirmRes.confirm(document.getElementById('otp').value);
+                const cred = EmailAuthProvider.credential(`${customId}@myapp.com`, pass);
+                await linkWithCredential(res.user, cred);
 
-  document.getElementById("signupBtn").addEventListener("click", async () => {
-    // Space hatakar lowercase mein convert karein aur clean ID nikalein
-    const rawInput = document.getElementById("customId").value.trim().toLowerCase();
-    const cleanCustomId = rawInput.split("@")[0];
-    
-    const originalEmail = document.getElementById("originalEmail").value.trim();
-    const otp = document.getElementById("otp").value.trim();
-    const password = document.getElementById("password").value;
-    const role = document.getElementById("role").value;
-
-    if (!cleanCustomId || !originalEmail || !otp || !password) {
-      statusText.innerText = "Please fill all fields including OTP PIN!";
-      return;
-    }
-
-    // Custom ID ke peeche @gmail.com add karein
-    const authEmail = `${cleanCustomId}@gmail.com`;
-
-    try {
-      // 1. Firebase Auth mein Custom ID wale email se account banayein
-      const userCredential = await createUserWithEmailAndPassword(auth, authEmail, password);
-      const user = userCredential.user;
-
-      // 2. Main 'users' collection mein data save karein (Jaisa aapka pehle tha)
-      await setDoc(doc(db, "users", user.uid), {
-        customId: cleanCustomId,
-        authEmail: authEmail,
-        originalEmail: originalEmail,
-        otp: otp,
-        role: role
-      });
-
-      // 3. Alag 'otp_resets' collection mein Custom ID, PIN aur Password save karein
-      await setDoc(doc(db, "otp_resets", cleanCustomId), {
-        customId: cleanCustomId,
-        pin: otp,
-        password: password
-      });
-
-      statusText.innerText = "Account created with ID: " + cleanCustomId + "! Redirecting...";
-      setTimeout(() => {
-        window.location.href = "./login.html";
-      }, 1500);
-    } catch (error) {
-      statusText.innerText = "Error: " + error.message;
-    }
-  });
-</script>
-
+                await setDoc(doc(db, "users", customId), {
+                    uid: res.user.uid,
+                    customId: customId,
+                    phone: res.user.phoneNumber
+                });
+                alert("रजिस्ट्रेशन सफल!");
+                window.location.href = "index.html";
+            } catch (e) { alert(e.message); }
+        };
+    </script>
 </body>
 </html>
