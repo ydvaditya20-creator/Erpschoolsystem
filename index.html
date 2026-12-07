@@ -54,19 +54,43 @@
 
         // सामान्य लॉगिन
         document.getElementById('login-btn').onclick = async () => {
-            const id = document.getElementById('login-id').value.trim().toLowerCase();
-            const pass = document.getElementById('login-pass').value;
-            
-            if (!id || !pass) return alert("कृपया Custom ID और पासवर्ड दोनों डालें!");
+    const id = document.getElementById('login-id').value.trim().toLowerCase();
+    const pass = document.getElementById('login-pass').value;
+    
+    if (!id || !pass) return alert("कृपया Custom ID और पासवर्ड दोनों डालें!");
 
-            try {
-                await signInWithEmailAndPassword(auth, `${id}@myapp.com`, pass);
-                sessionStorage.setItem("userId", id);
+    try {
+        // 1. User ko login karayein
+        await signInWithEmailAndPassword(auth, `${id}@myapp.com`, pass);
+        
+        // 2. Firestore se user ka data (role) nikalein
+        const userDoc = await getDoc(doc(db, "users", id));
+        
+        if (userDoc.exists()) {
+            const userData = userDoc.data();
+            const userRole = userData.role; // Firestore mein save kiya gaya role
+
+            sessionStorage.setItem("userId", id);
+            sessionStorage.setItem("userRole", userRole); // Aage ke pages ke liye role save kar lein
+
+            // 3. Role ke hisaab se alag-alag dashboard par bhejein
+            if (userRole === "admin") {
+                window.location.href = "admin-dashboard.html";
+            } else if (userRole === "teacher") { // Agar koi aur role ho toh
+                window.location.href = "teacher-dashboard.html";
+            } else {
+                // Default normal user ke liye
                 window.location.href = "dashboard.html";
-            } catch (e) { 
-                alert("गलत ID या पासवर्ड!"); 
             }
-        };
+        } else {
+            alert("यूजर का डेटाबेस रिकॉर्ड नहीं मिला!");
+        }
+        
+    } catch (e) { 
+        alert("गलत ID या पासवर्ड!"); 
+    }
+};
+
 
         // Forgot Password लॉजिक
         let fConfirmRes;
