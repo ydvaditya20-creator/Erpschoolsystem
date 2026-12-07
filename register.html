@@ -56,7 +56,8 @@
                 await setDoc(doc(db, "users", customId), {
                     uid: res.user.uid,
                     customId: customId,
-                    phone: res.user.phoneNumber
+                    phone: res.user.phoneNumber,
+                    role: "user"
                 });
                 alert("रजिस्ट्रेशन सफल!");
                 window.location.href = "index.html";
