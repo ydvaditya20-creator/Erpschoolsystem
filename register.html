@@ -11,13 +11,9 @@
 </head>
 <body>
     <h2>रजिस्टर करें</h2>
-    <div id="step1">
-        <input type="text" id="phone" placeholder="+919999999999" />
-        <div id="recaptcha-container"></div>
-        <button id="send-otp">OTP भेजें</button>
-    </div>
+    
 
-    <div id="step2" style="display:none;">
+    <div id="step2" style="display:block;">
         <input type="text" id="otp" placeholder="6-अंकों का OTP" />
         <input type="text" id="custom-id" placeholder="Custom ID बनाएं (उदा. amit01)" />
         <input type="password" id="password" placeholder="नया पासवर्ड (कम से कम 6 अक्षर)" />
@@ -27,42 +23,46 @@
 
     <script type="module">
         import { auth, db } from './firebase-config.js';
-        import { RecaptchaVerifier, signInWithPhoneNumber, EmailAuthProvider, linkWithCredential } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+        import { RecaptchaVerifier, signInWithPhoneNumber, createUserWithEmailAndPassword,   EmailAuthProvider, linkWithCredential } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
         import { doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
         window.recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha-container', { 'size': 'invisible' });
         let confirmRes;
 
-        document.getElementById('send-otp').onclick = async () => {
-            try {
-                confirmRes = await signInWithPhoneNumber(auth, document.getElementById('phone').value, window.recaptchaVerifier);
-                alert("OTP भेजा गया!");
-                document.getElementById('step1').style.display = 'none';
-                document.getElementById('step2').style.display = 'block';
-            } catch (e) { alert(e.message); }
-        };
+        // Pehle upar Firebase Auth se 'createUserWithEmailAndPassword' import zaroor kar lein
 
-        document.getElementById('register-btn').onclick = async () => {
-            const customId = document.getElementById('custom-id').value.trim().toLowerCase();
-            const pass = document.getElementById('password').value;
-            try {
-                const check = await getDoc(doc(db, "users", customId));
-                if (check.exists()) return alert("यह ID पहले से ली जा चुकी है!");
+document.getElementById('register-btn').onclick = async () => {
+    const customId = document.getElementById('custom-id').value.trim().toLowerCase();
+    const pass = document.getElementById('password').value;
+    const phone = document.getElementById('phone').value.trim(); // Agar phone number save rakhna ho
 
-                const res = await confirmRes.confirm(document.getElementById('otp').value);
-                const cred = EmailAuthProvider.credential(`${customId}@myapp.com`, pass);
-                await linkWithCredential(res.user, cred);
+    if (!customId || !pass) {
+        return alert("कृपया Custom ID और पासवर्ड दोनों डालें!");
+    }
 
-                await setDoc(doc(db, "users", customId), {
-                    uid: res.user.uid,
-                    customId: customId,
-                    phone: res.user.phoneNumber,
-                    role: "user"
-                });
-                alert("रजिस्ट्रेशन सफल!");
-                window.location.href = "index.html";
-            } catch (e) { alert(e.message); }
-        };
+    try {
+        // 1. Check karein ki Custom ID pehle se maujood toh nahi hai
+        const check = await getDoc(doc(db, "users", customId));
+        if (check.exists()) return alert("यह ID पहले से ली जा चुकी है!");
+
+        // 2. Seedha Email (customId@myapp.com) aur Password se account banayein
+        const res = await createUserWithEmailAndPassword(auth, `${customId}@myapp.com`, pass);
+
+        // 3. Firestore mein user ka data save karein
+        await setDoc(doc(db, "users", customId), {
+            uid: res.user.uid,
+            customId: customId,
+            phone: phone || "", // Agar phone input field HTML mein rakha hai toh save hoga
+            role: "user"
+        });
+
+        alert("रजिस्ट्रेशन सफल!");
+        window.location.href = "index.html";
+    } catch (e) { 
+        alert(e.message); 
+    }
+};
+
     </script>
 </body>
 </html>
