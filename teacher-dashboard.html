@@ -1,215 +1,23 @@
 <!DOCTYPE html>
-<html lang="hi">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Teacher Dashboard - School Portal</title>
-    <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        body { display: flex; min-height: 100vh; background: #f1f5f9; color: #1e293b; }
-        .sidebar { width: 250px; background: #0f172a; color: white; padding: 20px; display: flex; flex-direction: column; gap: 8px; }
-        .sidebar h2 { margin-bottom: 18px; font-size: 1.35rem; color: #10b981; border-bottom: 1px solid #334155; padding-bottom: 15px; }
-        .sidebar a { color: #cbd5e1; text-decoration: none; padding: 12px 15px; border-radius: 8px; transition: .3s; cursor: pointer; font-weight: 500; }
-        .sidebar a:hover, .sidebar a.active { background: #10b981; color: white; }
-        .main-content { flex: 1; min-width: 0; padding: 25px; overflow-y: auto; }
-        .header { display: flex; justify-content: space-between; align-items: center; gap: 15px; background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,.05); margin-bottom: 25px; }
-        .header h3 { font-size: 1.35rem; color: #0f172a; }
-        .header p { color: #64748b; font-size: .9rem; margin-top: 4px; }
-        .logout-btn { background: #ef4444; color: white; border: none; padding: 10px 18px; border-radius: 8px; cursor: pointer; font-weight: bold; }
-        .logout-btn:hover { background: #dc2626; }
-        .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 25px; }
-        .card { background: white; padding: 20px; border-radius: 12px; border-top: 4px solid #10b981; box-shadow: 0 2px 8px rgba(0,0,0,.04); }
-        .card h4 { color: #64748b; font-size: .9rem; margin-bottom: 8px; }
-        .card p { font-size: 1.45rem; font-weight: bold; color: #0f172a; overflow-wrap: anywhere; }
-        .grid-section { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; align-items: start; }
-        .box { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,.04); margin-bottom: 20px; min-width: 0; }
-        .box h4 { margin-bottom: 15px; color: #0f172a; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px; }
-        .form-group { margin-bottom: 15px; }
-        .form-group label { display: block; margin-bottom: 5px; font-weight: 500; font-size: .9rem; }
-        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: .95rem; }
-        .btn-primary { background: #10b981; color: white; border: none; padding: 10px 18px; border-radius: 8px; cursor: pointer; font-weight: bold; }
-        .btn-primary:hover { background: #059669; }
-        table { width: 100%; border-collapse: collapse; }
-        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #e2e8f0; font-size: .95rem; }
-        th { background: #f8fafc; color: #475569; }
-        .tab-content { display: none; }
-        .tab-content.active { display: block; }
-        .notice-card { background: #ecfdf5; border-left: 4px solid #10b981; padding: 12px 15px; border-radius: 6px; margin-bottom: 12px; }
-        .notice-card h5 { color: #065f46; margin-bottom: 4px; }
-        .notice-card p { color: #047857; font-size: .85rem; line-height: 1.4; }
-        .notice-tag { display: inline-block; font-size: 11px; background: #d1fae5; color: #047857; padding: 2px 6px; border-radius: 4px; margin-top: 6px; }
-        @media (max-width: 900px) { body { flex-direction: column; } .sidebar { width: 100%; flex-direction: row; overflow-x: auto; } .sidebar h2 { display: none; } .grid-section { grid-template-columns: 1fr; } }
-        @media (max-width: 600px) { .main-content { padding: 16px; } .header { align-items: flex-start; } .header h3 { font-size: 1.1rem; } .cards { gap: 14px; } .box { padding: 16px; } }
-    </style>
-</head>
-<body>
-    <div class="sidebar">
-        <h2>👩‍🏫 Teacher Panel</h2>
-        <a onclick="showTab('dashboard', this)" class="active">🏠 डैशबोर्ड</a>
-        <a onclick="showTab('attendance', this)">✅ अटेंडेंस लें</a>
-        <a onclick="showTab('homework', this)">📝 होमवर्क दें</a>
-        <a onclick="showTab('marks', this)">📊 मार्क्स अपलोड</a>
-        <a onclick="showTab('profile', this)">👤 मेरा प्रोफाइल</a>
-    </div>
-
-    <div class="main-content">
-        <div class="header">
-            <div>
-                <h3>स्वागत है, <span id="teacher-name">Loading...</span>! 👋</h3>
-                <p>Teacher ID: <strong id="teacher-id-header">...</strong> | विषय: <strong id="teacher-subject">Loading...</strong> | क्लास: <strong id="teacher-class">Loading...</strong></p>
-            </div>
-            <button id="logout-btn" class="logout-btn">लॉगआउट</button>
-        </div>
-
-        <div id="dashboard" class="tab-content active">
-            <div class="cards">
-                <div class="card"><h4>Assigned Subject</h4><p id="card-subject">Not Assigned</p></div>
-                <div class="card" style="border-top-color:#0284c7"><h4>Assigned Class</h4><p id="card-class">Not Assigned</p></div>
-                <div class="card" style="border-top-color:#f59e0b"><h4>Total Students</h4><p id="card-students">0</p></div>
-                <div class="card" style="border-top-color:#8b5cf6"><h4>Staff Notices</h4><p id="card-notices">0</p></div>
-            </div>
-
-            <div class="grid-section">
-                <div class="box">
-                    <h4>👨‍🎓 स्कूल के रजिस्टर्ड छात्र</h4>
-                    <div style="overflow-x:auto">
-                        <table>
-                            <thead><tr><th>Student ID</th><th>नाम</th><th>Class</th><th>Phone</th></tr></thead>
-                            <tbody id="students-list-body"><tr><td colspan="4" style="text-align:center;color:#64748b;padding:20px">छात्रों की सूची लोड हो रही है...</td></tr></tbody>
-                        </table>
-                    </div>
-                </div>
-                <div class="box">
-                    <h4>📢 शिक्षक एवं स्कूल सूचनाएं</h4>
-                    <div id="notices-container"><p style="color:#64748b;font-size:14px">सूचनाएं लोड हो रही हैं...</p></div>
-                </div>
-            </div>
-        </div>
-
-        <div id="attendance" class="tab-content">
-            <div class="box">
-                <h4>✅ आज की अटेंडेंस दर्ज करें</h4>
-                <form onsubmit="event.preventDefault();alert('आज की अटेंडेंस सेव कर दी गई है!')">
-                    <table><thead><tr><th>रोल नं.</th><th>छात्र का नाम</th><th>स्थिति</th></tr></thead>
-                        <tbody><tr><td>01</td><td>अमित कुमार</td><td><label><input type="radio" name="att_1" checked> Present</label> <label><input type="radio" name="att_1"> Absent</label></td></tr><tr><td>02</td><td>नेहा वर्मा</td><td><label><input type="radio" name="att_2" checked> Present</label> <label><input type="radio" name="att_2"> Absent</label></td></tr></tbody>
-                    </table><br><button type="submit" class="btn-primary">अटेंडेंस सेव करें</button>
-                </form>
-            </div>
-        </div>
-
-        <div id="homework" class="tab-content">
-            <div class="grid-section">
-                <div class="box"><h4>➕ नया होमवर्क दें</h4>
-                    <form onsubmit="event.preventDefault();alert('होमवर्क छात्रों को भेज दिया गया है!')">
-                        <div class="form-group"><label>कक्षा चुनें</label><select><option>Class 10th - A</option><option>Class 9th - B</option></select></div>
-                        <div class="form-group"><label>विषय</label><input id="hw-subject" type="text" required></div>
-                        <div class="form-group"><label>होमवर्क विवरण</label><textarea rows="3" required></textarea></div>
-                        <div class="form-group"><label>जमा करने की अंतिम तिथि</label><input type="date" required></div>
-                        <button type="submit" class="btn-primary">होमवर्क भेजें</button>
-                    </form>
-                </div>
-                <div class="box"><h4>📋 पिछले दिए गए होमवर्क</h4><table><thead><tr><th>कक्षा</th><th>विवरण</th><th>अंतिम तिथि</th></tr></thead><tbody><tr><td>10th 'A'</td><td>Ex 4.2 प्रश्न 1 से 5</td><td>10 Dec</td></tr></tbody></table></div>
-            </div>
-        </div>
-
-        <div id="marks" class="tab-content"><div class="box"><h4>📊 परीक्षा के अंक दर्ज करें</h4><form onsubmit="event.preventDefault();alert('अंक सफलतापूर्वक सेव हो गए!')"><table><thead><tr><th>रोल नं.</th><th>छात्र का नाम</th><th>प्राप्तांक (100 में से)</th></tr></thead><tbody><tr><td>01</td><td>अमित कुमार</td><td><input type="number" min="0" max="100" style="width:120px;padding:6px"></td></tr><tr><td>02</td><td>नेहा वर्मा</td><td><input type="number" min="0" max="100" style="width:120px;padding:6px"></td></tr></tbody></table><br><button type="submit" class="btn-primary">अंक सेव करें</button></form></div></div>
-
-        <div id="profile" class="tab-content"><div class="box" style="max-width:600px"><h4>👤 शिक्षक की जानकारी</h4><p style="margin-bottom:10px"><strong>नाम:</strong> <span id="profile-name">Loading...</span></p><p style="margin-bottom:10px"><strong>Teacher ID:</strong> <span id="profile-id">...</span></p><p style="margin-bottom:10px"><strong>मुख्य विषय:</strong> <span id="profile-subject">Loading...</span></p><p style="margin-bottom:10px"><strong>Assigned Class:</strong> <span id="profile-class">Loading...</span></p></div></div>
-    </div>
-
-    <script type="module">
-        import { auth, db } from './firebase-config.js';
-        import { signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-        import { doc, getDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-
-        function showTab(tabId, element) {
-            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
-            document.querySelectorAll('.sidebar a').forEach(link => link.classList.remove('active'));
-            document.getElementById(tabId).classList.add('active');
-            element.classList.add('active');
-        }
-        window.showTab = showTab;
-
-        onAuthStateChanged(auth, async (user) => {
-            if (!user) { window.location.href = 'index.html'; return; }
-            const customId = localStorage.getItem('userId') || user.email.split('@')[0];
-            try {
-                const userDoc = await getDoc(doc(db, 'users', customId));
-                if (!userDoc.exists()) { alert('यूज़र डेटा नहीं मिला!'); window.location.href = 'index.html'; return; }
-                const userData = userDoc.data();
-                if (userData.role !== 'teacher') { alert('Access Denied! यह पेज केवल शिक्षकों के लिए है।'); window.location.href = 'index.html'; return; }
-
-                const name = userData.name || customId;
-                const subject = userData.subject || 'Not Assigned';
-                const className = userData.className || 'Not Assigned';
-                document.getElementById('teacher-name').innerText = name;
-                document.getElementById('teacher-id-header').innerText = customId;
-                document.getElementById('teacher-subject').innerText = subject;
-                document.getElementById('teacher-class').innerText = className;
-                document.getElementById('card-subject').innerText = subject;
-                document.getElementById('card-class').innerText = className;
-                document.getElementById('profile-name').innerText = name;
-                document.getElementById('profile-id').innerText = customId;
-                document.getElementById('profile-subject').innerText = subject;
-                document.getElementById('profile-class').innerText = className;
-                document.getElementById('hw-subject').value = subject;
-
-                loadStudentsForTeacher();
-                loadTeacherNotices();
-            } catch (error) {
-                console.error('Error loading teacher data:', error);
-                alert('डेटा लोड करने में समस्या आई: ' + error.message);
-            }
-        });
-
-        async function loadStudentsForTeacher() {
-            const tbody = document.getElementById('students-list-body');
-            try {
-                const snap = await getDocs(collection(db, 'users'));
-                let studentCount = 0;
-                let html = '';
-                snap.forEach(docSnap => {
-                    const data = docSnap.data();
-                    if (data.role === 'student') {
-                        studentCount++;
-                        html += `<tr><td><strong>${data.customId || docSnap.id}</strong></td><td>${data.name || '-'}</td><td>${data.className || 'Not Assigned'}</td><td>${data.phone || '-'}</td></tr>`;
-                    }
-                });
-                document.getElementById('card-students').innerText = studentCount;
-                tbody.innerHTML = studentCount === 0
-                    ? '<tr><td colspan="4" style="text-align:center;color:#64748b;padding:20px">अभी कोई छात्र रजिस्टर्ड नहीं है।</td></tr>'
-                    : html;
-            } catch (error) {
-                tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:red">छात्रों का डेटा लोड नहीं हो सका।</td></tr>';
-            }
-        }
-
-        async function loadTeacherNotices() {
-            const container = document.getElementById('notices-container');
-            try {
-                const snap = await getDocs(collection(db, 'notices'));
-                let html = '';
-                let count = 0;
-                snap.forEach(docSnap => {
-                    const notice = docSnap.data();
-                    if (notice.target === 'all' || notice.target === 'teachers') {
-                        count++;
-                        html += `<div class="notice-card"><h5>${notice.title}</h5><p>${notice.description}</p><span class="notice-tag">For: ${notice.target === 'all' ? 'Everyone' : 'Teachers Only'}</span></div>`;
-                    }
-                });
-                document.getElementById('card-notices').innerText = count;
-                container.innerHTML = count === 0 ? '<p style="color:#64748b;font-size:14px">अभी कोई नई सूचना नहीं है।</p>' : html;
-            } catch (error) {
-                container.innerHTML = '<p style="color:#64748b;font-size:14px">अभी कोई सूचना उपलब्ध नहीं है।</p>';
-            }
-        }
-
-        document.getElementById('logout-btn').onclick = async () => {
-            await signOut(auth);
-            localStorage.removeItem('userId');
-            sessionStorage.removeItem('userId');
-            window.location.href = 'index.html';
-        };
-    </script>
-</body>
-</html>
+<html lang="hi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Teacher Dashboard - School ERP</title><style>
+*{box-sizing:border-box;font-family:Segoe UI,sans-serif}body{margin:0;display:flex;min-height:100vh;background:#f1f5f9;color:#1e293b}.sidebar{width:240px;background:#0f172a;color:#fff;padding:20px}.sidebar h2{color:#10b981}.sidebar a{display:block;color:#cbd5e1;padding:12px;border-radius:8px;cursor:pointer}.sidebar a.active,.sidebar a:hover{background:#10b981;color:#fff}.main{flex:1;min-width:0;padding:22px}.header,.box,.card{background:#fff;border-radius:10px;padding:18px;margin-bottom:16px}.header{display:flex;justify-content:space-between;align-items:center}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}.card h4{color:#64748b}.card p{font-size:22px;font-weight:bold}.grid{display:grid;grid-template-columns:2fr 1fr;gap:14px}.tab{display:none}.tab.active{display:block}input,textarea{padding:9px;border:1px solid #cbd5e1;border-radius:6px;width:100%}label{font-size:13px;font-weight:600}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:9px;border-bottom:1px solid #e2e8f0}.btn{border:0;border-radius:6px;background:#10b981;color:white;padding:10px 14px;cursor:pointer;font-weight:bold}.logout{background:#ef4444}.notice{padding:10px;margin:8px 0;background:#ecfdf5;border-left:4px solid #10b981}.empty{color:#64748b}@media(max-width:800px){body{display:block}.sidebar{width:auto}.sidebar nav{display:flex;overflow:auto}.sidebar a{white-space:nowrap}.main{padding:12px}.grid{grid-template-columns:1fr}}
+</style></head><body>
+<aside class="sidebar"><h2>👩‍🏫 Teacher Panel</h2><nav><a class="active" onclick="showTab('dashboard',this)">डैशबोर्ड</a><a onclick="showTab('attendance',this)">अटेंडेंस</a><a onclick="showTab('homework',this)">होमवर्क</a><a onclick="showTab('marks',this)">मार्क्स</a><a onclick="showTab('profile',this)">प्रोफाइल</a></nav></aside>
+<main class="main"><header class="header"><div><h3>स्वागत है, <span id="teacher-name">लोड हो रहा है...</span></h3><p>ID: <b id="teacher-id">—</b> | विषय: <b id="teacher-subject">—</b> | कक्षा: <b id="teacher-class">—</b></p></div><button id="logout" class="btn logout">लॉगआउट</button></header>
+<section id="dashboard" class="tab active"><div class="cards"><div class="card"><h4>विषय</h4><p id="card-subject">—</p></div><div class="card"><h4>Assigned Class</h4><p id="card-class">—</p></div><div class="card"><h4>छात्र</h4><p id="card-count">0</p></div></div><div class="grid"><div class="box"><h3>मेरी कक्षा के छात्र</h3><div style="overflow:auto"><table><thead><tr><th>Student ID</th><th>नाम</th><th>Roll</th><th>कक्षा</th><th>फोन</th></tr></thead><tbody id="students"><tr><td colspan="5">लोड हो रहा है...</td></tr></tbody></table></div></div><div class="box"><h3>सूचनाएं</h3><div id="notices"></div></div></div></section>
+<section id="attendance" class="tab"><div class="box"><h3>आज की अटेंडेंस</h3><label>तारीख</label><input id="att-date" type="date"><form id="att-form"><div style="overflow:auto"><table><thead><tr><th>ID</th><th>नाम</th><th>स्थिति</th></tr></thead><tbody id="att-list"></tbody></table></div><button class="btn">अटेंडेंस सेव करें</button></form></div></section>
+<section id="homework" class="tab"><div class="grid"><div class="box"><h3>नया होमवर्क</h3><form id="hw-form"><label>विषय</label><input id="hw-subject" required><label>काम / विवरण</label><textarea id="hw-desc" required></textarea><label>जमा करने की तारीख</label><input id="hw-due" type="date" required><button class="btn">कक्षा को भेजें</button></form></div><div class="box"><h3>पिछला होमवर्क</h3><div id="hw-history"></div></div></div></section>
+<section id="marks" class="tab"><div class="box"><h3>परीक्षा के अंक</h3><form id="marks-form"><label>परीक्षा</label><input id="exam" required><label>विषय</label><input id="marks-subject" required><div style="overflow:auto"><table><thead><tr><th>छात्र</th><th>अधिकतम अंक</th><th>प्राप्तांक</th></tr></thead><tbody id="marks-list"></tbody></table></div><button class="btn">मार्क्स सेव करें</button></form></div></section>
+<section id="profile" class="tab"><div class="box"><h3>शिक्षक प्रोफाइल</h3><p>नाम: <b id="p-name"></b></p><p>ID: <b id="p-id"></b></p><p>विषय: <b id="p-subject"></b></p><p>कक्षा: <b id="p-class"></b></p><p>फोन: <b id="p-phone"></b></p></div></section></main>
+<script type="module">
+import{auth,db}from'./firebase-config.js';import{signOut,onAuthStateChanged}from'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';import{doc,getDoc,collection,getDocs,setDoc,addDoc,serverTimestamp}from'https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js';
+const $=id=>document.getElementById(id),norm=v=>String(v||'').trim().toLowerCase(),esc=v=>{const x=document.createElement('span');x.textContent=v??'';return x.innerHTML};let tid='',teacher={},klass='',students=[];window.showTab=(id,a)=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.sidebar a').forEach(x=>x.classList.toggle('active',x===a))};$('att-date').value=new Date().toISOString().slice(0,10);
+onAuthStateChanged(auth,async user=>{if(!user){location.replace('index.html');return}tid=(sessionStorage.getItem('userId')||localStorage.getItem('userId')||user.email?.split('@')[0]||'').toLowerCase();try{const s=await getDoc(doc(db,'users',tid));if(!s.exists()){await signOut(auth);location.replace('index.html');return}teacher=s.data();if(teacher.role!=='teacher'){location.replace(teacher.role==='admin'?'admin-dashboard.html':teacher.role==='student'?'student-dashboard.html':'index.html');return}klass=teacher.className||'';const name=teacher.name||tid,sub=teacher.subject||'Not Assigned';$('teacher-name').textContent=name;$('teacher-id').textContent=tid;$('teacher-subject').textContent=sub;$('teacher-class').textContent=klass||'Not Assigned';$('card-subject').textContent=sub;$('card-class').textContent=klass||'Not Assigned';$('p-name').textContent=name;$('p-id').textContent=tid;$('p-subject').textContent=sub;$('p-class').textContent=klass||'Not Assigned';$('p-phone').textContent=teacher.phone||'Not Set';$('hw-subject').value=sub;$('marks-subject').value=sub;await Promise.all([loadStudents(),loadNotices(),loadHistory()])}catch(e){alert('डेटा लोड नहीं हुआ: '+e.message)}});
+async function loadStudents(){const snap=await getDocs(collection(db,'users'));students=[];snap.forEach(d=>{const x=d.data();if(klass&&x.role==='student'&&norm(x.className)===norm(klass))students.push({id:d.id,...x})});$('card-count').textContent=students.length;$('students').innerHTML=students.length?students.map(s=>`<tr><td>${esc(s.customId||s.id)}</td><td>${esc(s.name||'-')}</td><td>${esc(s.rollNo||'-')}</td><td>${esc(s.className||'-')}</td><td>${esc(s.phone||'-')}</td></tr>`).join(''):'<tr><td colspan="5" class="empty">कक्षा असाइन करें या छात्र रजिस्टर करें।</td></tr>';$('att-list').innerHTML=students.map((s,i)=>`<tr><td>${esc(s.customId||s.id)}</td><td>${esc(s.name||s.id)}</td><td><label><input type="radio" name="attendance-${i}" value="Present" checked> Present</label> <label><input type="radio" name="attendance-${i}" value="Absent"> Absent</label></td></tr>`).join('')||'<tr><td colspan="3">कोई छात्र नहीं</td></tr>';$('marks-list').innerHTML=students.map((s,i)=>`<tr><td>${esc(s.name||s.id)} (${esc(s.customId||s.id)})</td><td><input class="max" data-i="${i}" type="number" min="1" value="100"></td><td><input class="score" data-i="${i}" type="number" min="0"></td></tr>`).join('')||'<tr><td colspan="3">कोई छात्र नहीं</td></tr>'}
+async function loadNotices(){const snap=await getDocs(collection(db,'notices'));let out=[];snap.forEach(d=>{const n=d.data();if(n.target==='all'||n.target==='teachers')out.push(`<div class="notice"><b>${esc(n.title||'सूचना')}</b><p>${esc(n.description||'')}</p></div>`)});$('notices').innerHTML=out.join('')||'<p class="empty">कोई सूचना नहीं</p>'}
+$('att-form').onsubmit=async e=>{e.preventDefault();if(!klass||!students.length)return alert('पहले admin से teacher की class assign करवाएं और students जोड़ें');try{const date=$('att-date').value,records=students.map((s,i)=>({studentId:s.id,customId:s.customId||s.id,studentName:s.name||s.id,status=document.querySelector(`input[name="attendance-${i}"]:checked`)?.value||'Absent'}));await setDoc(doc(db,'attendance',`${date}_${tid}_${norm(klass).replace(/[^a-z0-9]/g,'-')}`),{teacherId:tid,className:klass,date,records,updatedAt:serverTimestamp()});alert('अटेंडेंस सेव हो गई')}catch(x){alert(x.message)}};
+$('hw-form').onsubmit=async e=>{e.preventDefault();if(!klass)return alert('पहले admin से class assign करवाएं');try{const desc=$('hw-desc').value.trim();await addDoc(collection(db,'homework'),{teacherId:tid,className:klass,subject:$('hw-subject').value.trim(),title:desc,description:desc,dueDate:$('hw-due').value,status:'Assigned',createdAt:serverTimestamp()});e.target.reset();$('hw-subject').value=teacher.subject||'';await loadHistory();alert('होमवर्क कक्षा को भेज दिया गया')}catch(x){alert(x.message)}};
+async function loadHistory(){const snap=await getDocs(collection(db,'homework'));let out=[];snap.forEach(d=>{const h=d.data();if(h.teacherId===tid&&norm(h.className)===norm(klass))out.push(`<p>${esc(h.subject)} — ${esc(h.description||h.title)} (Due: ${esc(h.dueDate)})</p>`)});$('hw-history').innerHTML=out.join('')||'<p class="empty">अभी होमवर्क नहीं है</p>'}
+$('marks-form').onsubmit=async e=>{e.preventDefault();if(!klass||!students.length)return alert('पहले class और students असाइन करें');try{const exam=$('exam').value.trim(),subject=$('marks-subject').value.trim();for(let i=0;i<students.length;i++){const score=$(`.score[data-i="${i}"]`).value,max=Number($(`.max[data-i="${i}"]`).value)||100;if(score==='')continue;if(Number(score)>max)return alert(`${students[i].name||students[i].id}: प्राप्तांक अधिकतम अंकों से ज्यादा है`);const ratio=Number(score)/max,grade=ratio>=.75?'A':ratio>=.6?'B':ratio>=.4?'C':'D';await addDoc(collection(db,'results'),{studentId:students[i].id,customId:students[i].customId||students[i].id,className:klass,teacherId:tid,exam,subject,maxMarks:max,marks:Number(score),grade,createdAt:serverTimestamp()})}alert('मार्क्स सेव हो गए')}catch(x){alert('मार्क्स सेव नहीं हुए: '+x.message)}};
+$('logout').onclick=async()=>{await signOut(auth);sessionStorage.clear();localStorage.removeItem('userId');location.replace('index.html')};
+</script></body></html>
