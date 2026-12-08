@@ -173,34 +173,59 @@
 document.getElementById('register-btn').onclick = async () => {
     const customId = document.getElementById('custom-id').value.trim().toLowerCase();
     const pass = document.getElementById('password').value;
-    const phone = document.getElementById('phone').value.trim(); // Agar phone number save rakhna ho
+    const phone = document.getElementById('phone').value.trim();
+    // मान लें कि आपने HTML में role चुनने के लिए dropdown (id="role") बनाया है, वरना डिफ़ॉल्ट "student" रहेगा
+    const role = document.getElementById('role') ? document.getElementById('role').value : "student";
 
     if (!customId || !pass) {
         return alert("कृपया Custom ID और पासवर्ड दोनों डालें!");
     }
 
     try {
-        // 1. Check karein ki Custom ID pehle se maujood toh nahi hai
-        const check = await getDoc(doc(db, "users", customId));
-        if (check.exists()) return alert("यह ID पहले से ली जा चुकी है!");
-
-        // 2. Seedha Email (customId@myapp.com) aur Password se account banayein
+        // 1. Account banayein (Agar customId pehle se hoga toh Firebase khud 'email-already-in-use' error de dega)
         const res = await createUserWithEmailAndPassword(auth, `${customId}@myapp.com`, pass);
+        const uid = res.user.uid; // Yeh user ki asli unique ID hai
 
-        // 3. Firestore mein user ka data save karein
-        await setDoc(doc(db, "users", customId), {
-            uid: res.user.uid,
+        // 2. Main 'users' collection mein UID ke naam se document banayein
+        await setDoc(doc(db, "users", uid), {
+            uid: uid,
             customId: customId,
-            phone: phone || "", // Agar phone input field HTML mein rakha hai toh save hoga
-            role: "user"
+            phone: phone || "",
+            role: role,
+            createdAt: new Date()
         });
+
+        // 3. Role ke hisaab se alag collection mein data set banayein
+        if (role === "student") {
+            await setDoc(doc(db, "students", uid), {
+                uid: uid,
+                customId: customId,
+                class: "",        // Baad mein profile se update kar sakte hain
+                rollNumber: "",
+                feesPaid: false
+            });
+        } else if (role === "teacher") {
+            await setDoc(doc(db, "teachers", uid), {
+                uid: uid,
+                customId: customId,
+                subject: "",
+                salary: 0
+            });
+        }
 
         alert("रजिस्ट्रेशन सफल!");
         window.location.href = "index.html";
+
     } catch (e) { 
-        alert(e.message); 
+        // Agar customId pehle se li ja chuki hai toh user ko aasaan bhasha mein batayein
+        if (e.code === 'auth/email-already-in-use') {
+            alert("यह Custom ID पहले से ली जा चुकी है! कृपया कोई दूसरी ID चुनें।");
+        } else {
+            alert(e.message); 
+        }
     }
 };
+
 
     </script>
 </body>
