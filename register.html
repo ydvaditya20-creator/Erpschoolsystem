@@ -4,142 +4,150 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Register</title>
-    <style>
-        /* सामान्य सेटिंग्स */
-        {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
 
+
+<style>
+    /* सामान्य सेटिंग्स - यहाँ '*' लगाना ज़रूरी है */
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+    }
+
+    body {
+        font-family: 'Noto Sans Devanagari', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background: linear-gradient(135deg, #f0f4f8 0%, #d9e2ec 100%);
+        min-height: 100vh;
+        min-height: 100dvh; /* मोबाइल ब्राउज़र की स्क्रीन हाइट के लिए बेहतर */
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        color: #102a43;
+    }
+
+    /* मुख्य रजिस्ट्रेशन कार्ड */
+    .register-card {
+        background: #ffffff;
+        width: 100%;
+        max-width: 400px;
+        padding: 32px 28px;
+        border-radius: 16px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+        transition: all 0.3s ease;
+    }
+
+    /* हेडिंग */
+    h2 {
+        text-align: center;
+        margin-bottom: 22px;
+        font-size: 24px;
+        font-weight: 700;
+        color: #102a43;
+    }
+
+    /* इनपुट बॉक्स */
+    input {
+        display: block;
+        width: 100%;
+        padding: 13px 16px;
+        margin: 10px 0;
+        border: 1.5px solid #cbd5e1;
+        border-radius: 10px;
+        font-size: 15px;
+        font-family: inherit;
+        background-color: #f8fafc;
+        transition: all 0.25s ease;
+    }
+
+    input:focus {
+        outline: none;
+        border-color: #2563eb;
+        background-color: #ffffff;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    input::placeholder {
+        color: #94a3b8;
+    }
+
+    /* बटन */
+    button {
+        display: block;
+        width: 100%;
+        padding: 13px;
+        margin-top: 16px;
+        margin-bottom: 10px;
+        background-color: #2563eb;
+        color: #ffffff;
+        border: none;
+        border-radius: 10px;
+        font-size: 16px;
+        font-weight: 600;
+        font-family: inherit;
+        cursor: pointer;
+        transition: background-color 0.25s ease, transform 0.1s ease;
+    }
+
+    button:hover {
+        background-color: #1d4ed8;
+    }
+
+    button:active {
+        transform: scale(0.98);
+    }
+
+    /* नीचे का लिंक */
+    p {
+        text-align: center;
+        margin-top: 16px;
+        font-size: 14px;
+        color: #475569;
+    }
+
+    a {
+        color: #2563eb;
+        font-weight: 600;
+        text-decoration: none;
+        transition: color 0.2s ease;
+    }
+
+    a:hover {
+        color: #1e40af;
+        text-decoration: underline;
+    }
+
+    /* मोबाइल स्क्रीन के लिए खास एडजस्टमेंट */
+    @media (max-width: 480px) {
         body {
-            font-family: 'Noto Sans Devanagari', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            background: linear-gradient(135deg, #f0f4f8 0%, #d9e2ec 100%);
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-            color: #102a43;
+            padding: 15px;
+            background: #f1f5f9;
         }
 
-        /* मुख्य रजिस्ट्रेशन कार्ड */
         .register-card {
-            background: #ffffff;
-            width: 100%;
-            max-width: 400px;
-            padding: 32px 28px;
-            border-radius: 16px;
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
-            transition: all 0.3s ease;
+            padding: 24px 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
         }
 
-        /* हेडिंग */
         h2 {
-            text-align: center;
-            margin-bottom: 22px;
-            font-size: 24px;
-            font-weight: 700;
-            color: #102a43;
+            font-size: 21px;
+            margin-bottom: 18px;
         }
 
-        /* इनपुट बॉक्स */
         input {
-            width: 100%;
-            padding: 13px 16px;
-            margin: 9px 0;
-            border: 1.5px solid #cbd5e1;
-            border-radius: 10px;
-            font-size: 15px;
-            font-family: inherit;
-            background-color: #f8fafc;
-            transition: all 0.25s ease;
+            padding: 12px 14px;
+            font-size: 16px; /* मोबाइल में ऑटो-ज़ूम रोकने के लिए */
         }
 
-        input:focus {
-            outline: none;
-            border-color: #2563eb;
-            background-color: #ffffff;
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
-        }
-
-        input::placeholder {
-            color: #94a3b8;
-        }
-
-        /* बटन */
         button {
-            width: 100%;
-            padding: 13px;
-            margin-top: 14px;
-            margin-bottom: 10px;
-            background-color: #2563eb;
-            color: #ffffff;
-            border: none;
-            border-radius: 10px;
+            padding: 12px;
             font-size: 16px;
-            font-weight: 600;
-            font-family: inherit;
-            cursor: pointer;
-            transition: background-color 0.25s ease, transform 0.1s ease;
         }
+    }
+</style>
 
-        button:hover {
-            background-color: #1d4ed8;
-        }
-
-        button:active {
-            transform: scale(0.98);
-        }
-
-        /* नीचे का लिंक */
-        p {
-            text-align: center;
-            margin-top: 16px;
-            font-size: 14px;
-            color: #475569;
-        }
-
-        a {
-            color: #2563eb;
-            font-weight: 600;
-            text-decoration: none;
-            transition: color 0.2s ease;
-        }
-
-        a:hover {
-            color: #1e40af;
-            text-decoration: underline;
-        }
-
-        /* मोबाइल स्क्रीन के लिए खास एडजस्टमेंट */
-        @media (max-width: 480px) {
-            body {
-                padding: 15px;
-                background: #f1f5f9;
-            }
-
-            .register-card {
-                padding: 24px 20px;
-                border-radius: 12px;
-                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-            }
-
-            h2 {
-                font-size: 21px;
-                margin-bottom: 18px;
-            }
-
-            input {
-                padding: 12px 14px;
-                font-size: 16px; /* मोबाइल में ऑटो-ज़ूम रोकने के लिए */
-            }
-
-            button {
-                padding: 12px;
-                font-size: 16px;
-            }
-        }</style>
+    
 </head>
 <body>
     <h2>रजिस्टर करें</h2>
