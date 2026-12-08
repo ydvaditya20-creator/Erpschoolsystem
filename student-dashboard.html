@@ -130,8 +130,8 @@
     </div>
     <script type="module">
         import { auth, db } from './firebase-config.js';
-        import { signOut, onAuthStateChanged } from "https://gstatic.com";
-        import { doc, getDoc, collection, getDocs } from "https://gstatic.com";
+        import { signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+        import { doc, getDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
         // 1. Auth & Role Check (Sirf 'student' role wale hi is page ko dekh payenge)
         onAuthStateChanged(auth, async (user) => {
