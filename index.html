@@ -54,43 +54,44 @@
 
         // सामान्य लॉगिन
         document.getElementById('login-btn').onclick = async () => {
-    const id = document.getElementById('login-id').value.trim().toLowerCase();
-    const pass = document.getElementById('login-pass').value;
-    
-    if (!id || !pass) return alert("कृपया Custom ID और पासवर्ड दोनों डालें!");
+            const id = document.getElementById('login-id').value.trim().toLowerCase();
+            const pass = document.getElementById('login-pass').value;
 
-    try {
-        // 1. User ko login karayein
-        await signInWithEmailAndPassword(auth, `${id}@myapp.com`, pass);
-        
-        // 2. Firestore se user ka data (role) nikalein
-        const userDoc = await getDoc(doc(db, "users", id));
-        
-        if (userDoc.exists()) {
-            const userData = userDoc.data();
-            const userRole = userData.role; // Firestore mein save kiya gaya role
+            if (!id || !pass) return alert("कृपया Custom ID और पासवर्ड दोनों डालें!");
 
-            sessionStorage.setItem("userId", id);
-            sessionStorage.setItem("userRole", userRole); // Aage ke pages ke liye role save kar lein
+            try {
+                // 1. User ko login karayein
+                await signInWithEmailAndPassword(auth, `${id}@myapp.com`, pass);
 
-            // 3. Role ke hisaab se alag-alag dashboard par bhejein
-            if (userRole === "admin") {
-                window.location.href = "admin-dashboard.html";
-            } else if (userRole === "teacher") { // Agar koi aur role ho toh
-                window.location.href = "teacher-dashboard.html";
-            } else {
-                // Default normal user ke liye
-                window.location.href = "dashboard.html";
+                // 2. Firestore se user ka data (role) nikalein
+                const userDoc = await getDoc(doc(db, "users", id));
+
+                if (userDoc.exists()) {
+                    const userData = userDoc.data();
+                    const userRole = userData.role; // Firestore mein save kiya gaya role
+
+                    sessionStorage.setItem("userId", id);
+                    sessionStorage.setItem("userRole", userRole); // Aage ke pages ke liye role save kar lein
+
+                    // 3. Role ke hisaab se alag-alag dashboard par bhejein
+                    if (userRole === "admin") {
+                        window.location.href = "admin-dashboard.html";
+                    } else if (userRole === "teacher") {
+                        window.location.href = "teacher-dashboard.html";
+                    } else if (userRole === "student") {
+                        window.location.href = "student-dashboard.html";
+                    } else {
+                        // Default normal user ke liye
+                        window.location.href = "dashboard.html";
+                    }
+                } else {
+                    alert("यूजर का डेटाबेस रिकॉर्ड नहीं मिला!");
+                }
+
+            } catch (e) {
+                alert("गलत ID या पासवर्ड!");
             }
-        } else {
-            alert("यूजर का डेटाबेस रिकॉर्ड नहीं मिला!");
-        }
-        
-    } catch (e) { 
-        alert("गलत ID या पासवर्ड!"); 
-    }
-};
-
+        };
 
         // Forgot Password लॉजिक
         let fConfirmRes;
@@ -113,8 +114,8 @@
                 alert("आपके नंबर (" + phone + ") पर OTP भेजा गया है!");
                 document.getElementById('f-step1').style.display = 'none';
                 document.getElementById('f-step2').style.display = 'block';
-            } catch (e) { 
-                alert("त्रुटि: " + e.message); 
+            } catch (e) {
+                alert("त्रुटि: " + e.message);
             }
         };
 
@@ -131,8 +132,8 @@
                 await updatePassword(res.user, newPass);
                 alert("पासवर्ड सफलतापूर्वक बदल गया! अब नए पासवर्ड से लॉगिन करें।");
                 location.reload();
-            } catch (e) { 
-                alert("त्रुटि: " + e.message); 
+            } catch (e) {
+                alert("त्रुटि: " + e.message);
             }
         };
     </script>
