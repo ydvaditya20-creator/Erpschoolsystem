@@ -149,10 +149,21 @@
     </div>
     <script type="module">
         import { auth, db } from './firebase-config.js';
-        import { initializeApp, getApp } from "https://gstatic.com";
-        import { getAuth, signOut, onAuthStateChanged, createUserWithEmailAndPassword } from "https://gstatic.com";
-        import { collection, doc, setDoc, getDoc, getDocs, updateDoc } from "https://gstatic.com";
-
+import { initializeApp, getApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+import {
+    getAuth,
+    signOut,
+    onAuthStateChanged,
+    createUserWithEmailAndPassword
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+import {
+    collection,
+    doc,
+    setDoc,
+    getDoc,
+    getDocs,
+    updateDoc
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
         // Secondary Firebase App taaki Admin naya user banate waqt khud logout na ho
         const primaryApp = getApp();
         const secondaryApp = initializeApp(primaryApp.options, "SecondaryApp");
