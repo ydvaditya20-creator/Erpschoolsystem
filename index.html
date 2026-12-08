@@ -5,10 +5,152 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login</title>
     <style>
-        body { font-family: sans-serif; max-width: 380px; margin: 40px auto; padding: 15px; }
-        input, button { width: 100%; padding: 10px; margin: 8px 0; box-sizing: border-box; }
-        .link { color: blue; cursor: pointer; text-decoration: underline; font-size: 14px; }
-    </style>
+        /* सामान्य सेटिंग्स */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Noto Sans Devanagari', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: linear-gradient(135deg, #f0f4f8 0%, #d9e2ec 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: #102a43;
+        }
+
+        /* मुख्य कार्ड कंटेनर (Login और Forgot दोनों के लिए) */
+        #login-box, #forgot-box {
+            background: #ffffff;
+            width: 100%;
+            max-width: 400px;
+            padding: 32px 28px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+        }
+
+        /* हेडिंग (Heading) */
+        h2 {
+            text-align: center;
+            margin-bottom: 24px;
+            font-size: 24px;
+            font-weight: 700;
+            color: #102a43;
+        }
+
+        /* इनपुट बॉक्स */
+        input {
+            width: 100%;
+            padding: 13px 16px;
+            margin: 10px 0;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 15px;
+            font-family: inherit;
+            background-color: #f8fafc;
+            transition: all 0.25s ease;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #2563eb;
+            background-color: #ffffff;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+        }
+
+        input::placeholder {
+            color: #94a3b8;
+        }
+
+        /* बटन */
+        button {
+            width: 100%;
+            padding: 13px;
+            margin-top: 14px;
+            margin-bottom: 10px;
+            background-color: #2563eb;
+            color: #ffffff;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            transition: background-color 0.25s ease, transform 0.1s ease;
+        }
+
+        button:hover {
+            background-color: #1d4ed8;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        /* रीकैप्चा (reCAPTCHA) के लिए थोड़ी जगह */
+        #recaptcha-container {
+            margin: 12px 0;
+            display: flex;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        /* नीचे के टेक्स्ट और लिंक्स */
+        p {
+            text-align: center;
+            margin-top: 14px;
+            font-size: 14px;
+            color: #475569;
+        }
+
+        .link, a {
+            color: #2563eb;
+            font-weight: 600;
+            text-decoration: none;
+            cursor: pointer;
+            transition: color 0.2s ease;
+        }
+
+        .link:hover, a:hover {
+            color: #1e40af;
+            text-decoration: underline;
+        }
+
+        /* मोबाइल स्क्रीन के लिए खास एडजस्टमेंट (480px से छोटी स्क्रीन) */
+        @media (max-width: 480px) {
+            body {
+                padding: 15px;
+                background: #f1f5f9;
+            }
+
+            #login-box, #forgot-box {
+                padding: 24px 20px;
+                border-radius: 12px;
+                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            }
+
+            h2 {
+                font-size: 21px;
+                margin-bottom: 18px;
+            }
+
+            /* मोबाइल पर iOS में ज़ूम होने से रोकने के लिए font-size 16px रखा है */
+            input {
+                padding: 12px 14px;
+                font-size: 16px; 
+            }
+
+            button {
+                padding: 12px;
+                font-size: 16px;
+            }
+        }
+       </style>
 </head>
 <body>
     <!-- Login Box -->
