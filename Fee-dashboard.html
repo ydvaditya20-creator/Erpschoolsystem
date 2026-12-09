@@ -2,15 +2,15 @@
 <html lang="hi">
 <head>
     <meta charset="UTF-8">
-    <title>Student Fee Allotment & Collection System</title>
+    <title>Complete Student Fee Management System</title>
     <style>
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f1f5f9; margin: 0; padding: 20px; }
-        .container { max-width: 1000px; margin: auto; background: white; padding: 25px; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+        .container { max-width: 1150px; margin: auto; background: white; padding: 25px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); }
         h1 { text-align: center; color: #1e293b; margin-bottom: 20px; }
         
         /* Tabs Styling */
-        .tab-bar { display: flex; border-bottom: 2px solid #cbd5e1; margin-bottom: 20px; gap: 5px; }
-        .tab-btn { padding: 12px 20px; border: none; background: #e2e8f0; cursor: pointer; font-size: 16px; font-weight: 600; border-radius: 8px 8px 0 0; color: #475569; transition: 0.2s; }
+        .tab-bar { display: flex; border-bottom: 2px solid #cbd5e1; margin-bottom: 20px; gap: 5px; flex-wrap: wrap; }
+        .tab-btn { padding: 12px 20px; border: none; background: #e2e8f0; cursor: pointer; font-size: 15px; font-weight: 600; border-radius: 8px 8px 0 0; color: #475569; }
         .tab-btn.active { background: #2563eb; color: white; }
         .tab-content { display: none; }
         .tab-content.active { display: block; }
@@ -18,18 +18,21 @@
         /* Forms & Cards */
         .box { background: #f8fafc; border: 1px solid #e2e8f0; padding: 20px; border-radius: 8px; margin-bottom: 20px; }
         .box h3 { margin-top: 0; color: #1e3a8a; border-bottom: 1px solid #cbd5e1; padding-bottom: 8px; }
-        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; }
-        label { display: block; font-weight: 600; margin-bottom: 5px; font-size: 14px; color: #334155; }
-        input, select { width: 100%; padding: 9px; border: 1px solid #cbd5e1; border-radius: 5px; box-sizing: border-box; }
-        button.action-btn { background: #2563eb; color: white; border: none; padding: 10px 18px; border-radius: 5px; cursor: pointer; font-weight: 600; margin-top: 15px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+        .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 20px; }
+        label { display: block; font-weight: 600; margin-bottom: 4px; font-size: 13px; color: #334155; }
+        input, select { width: 100%; padding: 8px; border: 1px solid #cbd5e1; border-radius: 5px; box-sizing: border-box; font-size: 14px; }
+        button.action-btn { background: #2563eb; color: white; border: none; padding: 10px 16px; border-radius: 5px; cursor: pointer; font-weight: 600; margin-top: 15px; }
         button.action-btn:hover { background: #1d4ed8; }
         .btn-green { background: #059669 !important; }
         .btn-green:hover { background: #047857 !important; }
+        .btn-red { background: #dc2626 !important; }
 
         /* Table Styling */
-        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
-        th, td { border: 1px solid #cbd5e1; padding: 11px; text-align: left; }
-        th { background: #1e3a8a; color: white; }
+        .table-wrapper { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 14px; }
+        th, td { border: 1px solid #cbd5e1; padding: 10px; text-align: left; }
+        th { background: #1e3a8a; color: white; white-space: nowrap; }
         tr:nth-child(even) { background: #f8fafc; }
         .paid-badge { color: #059669; font-weight: bold; }
         .due-badge { color: #dc2626; font-weight: bold; }
@@ -39,7 +42,7 @@
 <body>
 
 <div class="container">
-    <h1>School / Institute Fee Portal</h1>
+    <h1>Student Fee Allotment & Collection Portal</h1>
 
     <!-- Navigation Tabs -->
     <div class="tab-bar">
@@ -51,15 +54,23 @@
     <!-- ==================== TAB 1: FEE ALLOTMENT ==================== -->
     <div id="allotmentTab" class="tab-content active">
         <div class="box">
-            <h3>Step A: Naya Student Add Karein (Registration)</h3>
+            <h3>Step A: Student Registration (Naya Student Jodein)</h3>
             <div class="grid">
                 <div>
-                    <label>Roll No:</label>
+                    <label>Roll No:*</label>
                     <input type="text" id="regRoll" placeholder="Ex: 101">
                 </div>
                 <div>
-                    <label>Student Name:</label>
+                    <label>Student Name:*</label>
                     <input type="text" id="regName" placeholder="Ex: Aman Verma">
+                </div>
+                <div>
+                    <label>Father's Name:*</label>
+                    <input type="text" id="regFather" placeholder="Ex: Rajesh Verma">
+                </div>
+                <div>
+                    <label>Mobile No:</label>
+                    <input type="text" id="regMobile" placeholder="Ex: 9876543210">
                 </div>
                 <div>
                     <label>Class:</label>
@@ -70,52 +81,109 @@
                         <option value="Class 12">Class 12</option>
                     </select>
                 </div>
+                <div>
+                    <label>Section:</label>
+                    <select id="regSection">
+                        <option value="A">Section A</option>
+                        <option value="B">Section B</option>
+                        <option value="C">Section C</option>
+                    </select>
+                </div>
             </div>
             <button class="action-btn" onclick="addStudent()">+ Student Register Karein</button>
         </div>
 
-        <div class="grid">
+        <div class="two-col">
+            <!-- Bulk Allotment -->
             <div class="box">
                 <h3>Bulk Allotment (Poori Class Ke Liye)</h3>
-                <label>Class Chunein:</label>
-                <select id="bulkClass">
-                    <option value="Class 9">Class 9</option>
-                    <option value="Class 10">Class 10</option>
-                    <option value="Class 11">Class 11</option>
-                    <option value="Class 12">Class 12</option>
-                </select>
-                <label style="margin-top:10px;">Fee Amount (₹):</label>
-                <input type="number" id="bulkAmount" placeholder="Ex: 5000">
-                <button class="action-btn btn-green" onclick="allotBulkFee()">Poori Class Ko Fee Allot Karein</button>
+                <div class="grid">
+                    <div>
+                        <label>Class Chunein:</label>
+                        <select id="bulkClass">
+                            <option value="Class 9">Class 9</option>
+                            <option value="Class 10">Class 10</option>
+                            <option value="Class 11">Class 11</option>
+                            <option value="Class 12">Class 12</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>Fee Head:</label>
+                        <select id="bulkHead">
+                            <option value="Tuition Fee">Tuition Fee</option>
+                            <option value="Admission Fee">Admission Fee</option>
+                            <option value="Exam Fee">Exam Fee</option>
+                            <option value="Annual Charge">Annual Charge</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>Month / Term:</label>
+                        <input type="text" id="bulkMonth" placeholder="Ex: April / Q1">
+                    </div>
+                    <div>
+                        <label>Fee Amount (₹):*</label>
+                        <input type="number" id="bulkAmount" placeholder="Ex: 5000">
+                    </div>
+                </div>
+                <button class="action-btn btn-green" onclick="allotBulkFee()">Poori Class Ko Allot Karein</button>
             </div>
 
+            <!-- Individual Allotment -->
             <div class="box">
                 <h3>Individual Allotment (Ek Student Ke Liye)</h3>
-                <label>Student Chunein:</label>
-                <select id="indStudentSelect">
-                    <option value="">-- Student Select Karein --</option>
-                </select>
-                <label style="margin-top:10px;">Fee Amount (₹):</label>
-                <input type="number" id="indAmount" placeholder="Ex: 1500">
-                <button class="action-btn" onclick="allotIndividualFee()">Student Ko Fee Allot Karein</button>
+                <div class="grid">
+                    <div>
+                        <label>Student Chunein:*</label>
+                        <select id="indStudentSelect">
+                            <option value="">-- Student Select Karein --</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>Fee Head:</label>
+                        <select id="indHead">
+                            <option value="Tuition Fee">Tuition Fee</option>
+                            <option value="Transport / Bus Fee">Transport / Bus Fee</option>
+                            <option value="Exam Fee">Exam Fee</option>
+                            <option value="Hostel / Other">Hostel / Other</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>Fee Amount (₹):*</label>
+                        <input type="number" id="indAmount" placeholder="Ex: 2000">
+                    </div>
+                    <div>
+                        <label>Discount / Chhoot (₹):</label>
+                        <input type="number" id="indDiscount" value="0" placeholder="Ex: 200">
+                    </div>
+                </div>
+                <button class="action-btn" onclick="allotIndividualFee()">Student Ko Allot Karein</button>
             </div>
         </div>
     </div>
 
+
     <!-- ==================== TAB 2: FEE COLLECT ==================== -->
     <div id="collectTab" class="tab-content">
         <div class="box">
-            <h3>Student Fee Jama Karein</h3>
+            <h3>Student Fee Jama Karein (Collection)</h3>
             <div class="grid">
                 <div>
-                    <label>Student Chunein:</label>
+                    <label>Student Chunein:*</label>
                     <select id="collectStudentSelect" onchange="showStudentDue()">
                         <option value="">-- Student Select Karein --</option>
                     </select>
                 </div>
                 <div>
-                    <label>Jama Karne Wali Rashi (₹):</label>
+                    <label>Receipt No:*</label>
+                    <input type="text" id="receiptNo" placeholder="Ex: REC-101">
+                </div>
+                <div>
+                    <label>Jama Rashi (Fee Amount ₹):*</label>
                     <input type="number" id="collectAmount" placeholder="Ex: 2000">
+                </div>
+                <div>
+                    <label>Late Fine / Penalty (₹):</label>
+                    <input type="number" id="lateFine" value="0" placeholder="Ex: 50">
                 </div>
                 <div>
                     <label>Payment Mode:</label>
@@ -123,21 +191,32 @@
                         <option value="Cash">Cash</option>
                         <option value="UPI / QR">UPI / QR</option>
                         <option value="Bank Transfer">Bank Transfer</option>
+                        <option value="Cheque">Cheque</option>
                     </select>
                 </div>
+                <div>
+                    <label>Remarks / Note:</label>
+                    <input type="text" id="feeRemarks" placeholder="Ex: 1st Installment">
+                </div>
             </div>
-            <div id="dueDisplay" class="due-info">Student select karne par Total aur Due fee yahan dikhegi.</div>
+
+            <div id="dueDisplay" class="due-info">Student select karne par Total, Discount aur Baki (Due) fee yahan dikhegi.</div>
+
             <button class="action-btn btn-green" onclick="submitFeeCollection()">Fee Jama Karein (Collect)</button>
         </div>
     </div>
 
-
     <!-- ==================== TAB 3: JAMA FEE TABLE ==================== -->
     <div id="recordsTab" class="tab-content">
         <div class="box">
-            <h3>Jama Fee aur Baki Hisab (All Records)</h3>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap;">
+                <h3 style="border:none; margin:0;">Jama Fee aur Baki Hisab (All Records)</h3>
+                <button class="action-btn btn-red" style="margin:0; padding:7px 12px;" onclick="resetAllData()">Reset All Data</button>
+            </div>
+            <hr style="border:0; border-top:1px solid #cbd5e1; margin:10px 0 15px 0;">
+
             <div class="grid" style="margin-bottom: 10px;">
-                <input type="text" id="searchRecord" onkeyup="renderTable()" placeholder="Naam ya Roll No se search karein...">
+                <input type="text" id="searchRecord" onkeyup="renderTable()" placeholder="Naam, Roll No, ya Father Name search karein...">
                 <select id="filterClassRecord" onchange="renderTable()">
                     <option value="">Sabhi Classes</option>
                     <option value="Class 9">Class 9</option>
@@ -147,43 +226,36 @@
                 </select>
             </div>
 
-            <table>
-                <thead>
-                    <tr>
-                        <th>Roll No</th>
-                        <th>Student Name</th>
-                        <th>Class</th>
-                        <th>Total Allotted (₹)</th>
-                        <th>Jama Fee (Paid ₹)</th>
-                        <th>Baki Fee (Due ₹)</th>
-                        <th>Last Mode / Date</th>
-                        <th>Receipt</th>
-                    </tr>
-                </thead>
-                <tbody id="recordsTableBody"></tbody>
-            </table>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Roll</th>
+                            <th>Student & Father Name</th>
+                            <th>Class-Sec</th>
+                            <th>Mobile</th>
+                            <th>Fee Details</th>
+                            <th>Total (₹)</th>
+                            <th>Discount (₹)</th>
+                            <th>Paid (₹)</th>
+                            <th>Due (₹)</th>
+                            <th>Receipt / Mode / Date</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recordsTableBody"></tbody>
+                </table>
+            </div>
         </div>
     </div>
 </div>
-<button onclick="resetData()" style="background:#dc2626; color:white; padding:8px 14px; border:none; border-radius:5px; cursor:pointer;">
-    Reset All Data
-</button>
-
-<script>
-function resetData() {
-    if (confirm("Kya aap sach mein saara fee data delete karna chahte hain?")) {
-        localStorage.removeItem('schoolFeeSystem');
-        location.reload();
-    }
-}
-</script>
 
 
 <script>
-    let students = JSON.parse(localStorage.getItem('schoolFeeSystem')) || [];
+    let students = JSON.parse(localStorage.getItem('schoolFeeProData')) || [];
 
     function saveData() {
-        localStorage.setItem('schoolFeeSystem', JSON.stringify(students));
+        localStorage.setItem('schoolFeeProData', JSON.stringify(students));
         updateDropdowns();
         renderTable();
     }
@@ -197,39 +269,53 @@ function resetData() {
         renderTable();
     }
 
+    // Step A: Register Student
     function addStudent() {
         const roll = document.getElementById('regRoll').value.trim();
         const name = document.getElementById('regName').value.trim();
+        const father = document.getElementById('regFather').value.trim();
+        const mobile = document.getElementById('regMobile').value.trim() || '-';
         const sClass = document.getElementById('regClass').value;
+        const section = document.getElementById('regSection').value;
 
-        if (!roll || !name) {
-            alert("Kripya Roll No aur Student Name dono bharein!");
+        if (!roll || !name || !father) {
+            alert("Kripya Roll No, Student Name aur Father's Name zaroor bharein!");
             return;
         }
-        if (students.some(s => s.roll === roll)) {
-            alert("Is Roll No ka student pehle se maujood hai!");
+        if (students.some(s => s.roll === roll && s.sClass === sClass)) {
+            alert("Is Class aur Roll No ka student pehle se maujood hai!");
             return;
         }
 
-        students.push({ roll, name, sClass, totalFee: 0, paidFee: 0, lastMode: '-', lastDate: '-' });
+        students.push({
+            roll, name, father, mobile, sClass, section,
+            feeHead: '-', month: '-',
+            totalFee: 0, discount: 0, paidFee: 0, finePaid: 0,
+            receiptNo: '-', lastMode: '-', lastDate: '-', remarks: '-'
+        });
+
         document.getElementById('regRoll').value = '';
         document.getElementById('regName').value = '';
+        document.getElementById('regFather').value = '';
+        document.getElementById('regMobile').value = '';
         saveData();
-        alert(`${name} (${sClass}) add ho gaya hai!`);
-       allotBulkFee();
+        alert(`${name} (S/o ${father}) register ho gaya hai!`);
     }
 
     function updateDropdowns() {
         const indSelect = document.getElementById('indStudentSelect');
         const colSelect = document.getElementById('collectStudentSelect');
         const options = `<option value="">-- Student Select Karein --</option>` + 
-            students.map((s, idx) => `<option value="${idx}">${s.roll} - ${s.name} (${s.sClass})</option>`).join('');
+            students.map((s, idx) => `<option value="${idx}">${s.roll} - ${s.name} (S/o ${s.father}) - ${s.sClass}-${s.section}</option>`).join('');
         indSelect.innerHTML = options;
         colSelect.innerHTML = options;
     }
 
+    // Bulk Fee Allotment
     function allotBulkFee() {
         const targetClass = document.getElementById('bulkClass').value;
+        const head = document.getElementById('bulkHead').value;
+        const month = document.getElementById('bulkMonth').value.trim() || 'Regular';
         const amount = parseFloat(document.getElementById('bulkAmount').value);
 
         if (isNaN(amount) || amount <= 0) {
@@ -241,23 +327,29 @@ function resetData() {
         students.forEach(s => {
             if (s.sClass === targetClass) {
                 s.totalFee += amount;
+                s.feeHead = head;
+                s.month = month;
                 count++;
             }
         });
 
         if (count === 0) {
-            alert(`${targetClass} mein koi student nahi hai! Pehle Step A se students add karein.`);
+            alert(`${targetClass} mein koi student register nahi hai!`);
             return;
         }
 
         document.getElementById('bulkAmount').value = '';
+        document.getElementById('bulkMonth').value = '';
         saveData();
-        alert(`${targetClass} ke ${count} students ko ₹${amount} fee allot ho gayi!`);
+        alert(`${targetClass} ke ${count} students ko ₹${amount} (${head}) allot ho gayi!`);
     }
 
+    // Individual Fee Allotment
     function allotIndividualFee() {
         const idx = document.getElementById('indStudentSelect').value;
+        const head = document.getElementById('indHead').value;
         const amount = parseFloat(document.getElementById('indAmount').value);
+        const discount = parseFloat(document.getElementById('indDiscount').value) || 0;
 
         if (idx === "" || isNaN(amount) || amount <= 0) {
             alert("Student chunein aur sahi fee amount daalein!");
@@ -265,49 +357,70 @@ function resetData() {
         }
 
         students[idx].totalFee += amount;
+        students[idx].discount += discount;
+        students[idx].feeHead = head;
+
         document.getElementById('indAmount').value = '';
+        document.getElementById('indDiscount').value = '0';
         saveData();
-        alert(`${students[idx].name} ko ₹${amount} fee allot ho gayi!`);
+        alert(`${students[idx].name} ko ₹${amount} allot (Discount: ₹${discount}) ho gayi!`);
     }
 
+    // Show Due in Tab 2
     function showStudentDue() {
         const idx = document.getElementById('collectStudentSelect').value;
         const display = document.getElementById('dueDisplay');
         if (idx === "") {
-            display.innerHTML = "Student select karne par Total aur Due fee yahan dikhegi.";
+            display.innerHTML = "Student select karne par Total, Discount aur Baki (Due) fee yahan dikhegi.";
             return;
         }
         const s = students[idx];
-        const due = s.totalFee - s.paidFee;
-        display.innerHTML = `Student: ${s.name} (${s.sClass}) | Total: ₹${s.totalFee} | Jama: ₹${s.paidFee} | <span style="color:#dc2626;">Baki (Due): ₹${due}</span>`;
+        const netFee = s.totalFee - s.discount;
+        const due = netFee - s.paidFee;
+        display.innerHTML = `Student: ${s.name} (S/o ${s.father}) | Total: ₹${s.totalFee} | Discount: ₹${s.discount} | Jama: ₹${s.paidFee} | <span style="color:#dc2626;">Baki (Due): ₹${due}</span>`;
+        
+        // Auto-suggest Receipt Number
+        document.getElementById('receiptNo').value = 'REC-' + (1001 + students.length + idx);
     }
 
+    // Collect Fee
     function submitFeeCollection() {
         const idx = document.getElementById('collectStudentSelect').value;
+        const receiptNo = document.getElementById('receiptNo').value.trim() || 'REC-00';
         const amount = parseFloat(document.getElementById('collectAmount').value);
+        const fine = parseFloat(document.getElementById('lateFine').value) || 0;
         const mode = document.getElementById('paymentMode').value;
+        const remarks = document.getElementById('feeRemarks').value.trim() || '-';
 
         if (idx === "" || isNaN(amount) || amount <= 0) {
             alert("Student chunein aur sahi jama rashi daalein!");
             return;
         }
 
-        const due = students[idx].totalFee - students[idx].paidFee;
+        const netFee = students[idx].totalFee - students[idx].discount;
+        const due = netFee - students[idx].paidFee;
+
         if (amount > due) {
             alert(`Jama rashi baki fee (₹${due}) se zyada nahi ho sakti!`);
             return;
         }
 
         students[idx].paidFee += amount;
+        students[idx].finePaid += fine;
+        students[idx].receiptNo = receiptNo;
         students[idx].lastMode = mode;
         students[idx].lastDate = new Date().toLocaleDateString();
+        students[idx].remarks = remarks;
 
         document.getElementById('collectAmount').value = '';
+        document.getElementById('lateFine').value = '0';
+        document.getElementById('feeRemarks').value = '';
         saveData();
         showStudentDue();
-        alert(`₹${amount} fee jama ho gayi!`);
+        alert(`Receipt ${receiptNo}: ₹${amount} (Fine: ₹${fine}) safaltapoorvak jama ho gayi!`);
     }
 
+    // Render Tab 3 Table
     function renderTable() {
         const tbody = document.getElementById('recordsTableBody');
         const search = document.getElementById('searchRecord').value.toLowerCase();
@@ -315,57 +428,71 @@ function resetData() {
         tbody.innerHTML = '';
 
         students.forEach((s, idx) => {
-            const matchSearch = s.name.toLowerCase().includes(search) || s.roll.toLowerCase().includes(search);
+            const matchSearch = s.name.toLowerCase().includes(search) || 
+                                s.roll.toLowerCase().includes(search) || 
+                                s.father.toLowerCase().includes(search);
             const matchClass = classFilter === "" || s.sClass === classFilter;
 
             if (matchSearch && matchClass) {
-                const due = s.totalFee - s.paidFee;
+                const netFee = s.totalFee - s.discount;
+                const due = netFee - s.paidFee;
                 tbody.innerHTML += `
                     <tr>
                         <td>${s.roll}</td>
-                        <td>${s.name}</td>
-                        <td>${s.sClass}</td>
+                        <td><strong>${s.name}</strong><br><small>S/o: ${s.father}</small></td>
+                        <td>${s.sClass} (${s.section})</td>
+                        <td>${s.mobile}</td>
+                        <td>${s.feeHead}<br><small>${s.month}</small></td>
                         <td>₹${s.totalFee}</td>
+                        <td>₹${s.discount}</td>
                         <td class="paid-badge">₹${s.paidFee}</td>
                         <td class="${due > 0 ? 'due-badge' : 'paid-badge'}">₹${due}</td>
-                        <td>${s.lastMode} (${s.lastDate})</td>
-                        <td><button class="action-btn" style="margin:0; padding:6px 10px;" onclick="printSlip(${idx})">Print Slip</button></td>
+                        <td><strong>${s.receiptNo}</strong><br><small>${s.lastMode} | ${s.lastDate}</small></td>
+                        <td><button class="action-btn" style="margin:0; padding:6px 10px;" onclick="printSlip(${idx})">Slip</button></td>
                     </tr>
                 `;
             }
         });
     }
 
+        // Print Receipt
     function printSlip(idx) {
         const s = students[idx];
-        const due = s.totalFee - s.paidFee;
-        const win = window.open('', '', 'width=400,height=450');
+        const due = (s.totalFee - s.discount) - s.paidFee;
+        const win = window.open('', '', 'width=420,height=550');
         win.document.write(`
-            <html><body style="font-family:Arial; padding:20px; border:2px solid #333; max-width:340px; margin:auto;">
-                <h2 style="text-align:center; margin-bottom:5px;">FEE RECEIPT</h2>
-                <p style="text-align:center; font-size:12px; margin-top:0;">Date: ${s.lastDate}</p>
-                <p><strong>Roll No:</strong> ${s.roll}</p>
-                <p><strong>Name:</strong> ${s.name}</p>
-                <p><strong>Class:</strong> ${s.sClass}</p>
-                <p><strong>Total Fee:</strong> ₹${s.totalFee}</p>
-                <p><strong>Jama (Paid):</strong> ₹${s.paidFee}</p>
-                <p><strong>Baki (Due):</strong> ₹${due}</p>
-                <p><strong>Mode:</strong> ${s.lastMode}</p>
-                <p style="text-align:center; font-size:12px;">Authorized Signature</p>
+            <html><body style="font-family:Arial; padding:20px; border:2px solid #000; max-width:360px; margin:auto;">
+                <h2 style="text-align:center; margin-bottom:2px;">FEE RECEIPT</h2>
+                <p style="text-align:center; font-size:12px; margin-top:0;">Receipt No: <strong>${s.receiptNo}</strong> | Date: ${s.lastDate}</p>
+                <hr>
+                <p><strong>Student Name:</strong> ${s.name}</p>
+                <p><strong>Father's Name:</strong> ${s.father}</p>
+                <p><strong>Class & Roll:</strong> ${s.sClass} (${s.section}) | Roll: ${s.roll}</p>
+                <p><strong>Fee Head:</strong> ${s.feeHead} (${s.month})</p>
+                <hr>
+                <p><strong>Total Allotted Fee:</strong> ₹${s.totalFee}</p>
+                <p><strong>Discount:</strong> ₹${s.discount}</p>
+                <p><strong>Total Jama (Paid):</strong> ₹${s.paidFee}</p>
+                <p><strong>Late Fine Paid:</strong> ₹${s.finePaid}</p>
+                <p><strong>Balance Due:</strong> ₹${due}</p>
+                <p><strong>Mode & Remarks:</strong> ${s.lastMode} (${s.remarks})</p>
+                <p style="text-align:right; font-size:12px; margin-top:30px;">Authorized Signature</p>
                 <script>window.print();<\/script>
             </body></html>
         `);
         win.document.close();
     }
 
+    function resetAllData() {
+        if (confirm("Kya aap sach mein saara fee data delete karna chahte hain?")) {
+            localStorage.removeItem('schoolFeeProData');
+            location.reload();
+        }
+    }
+
     updateDropdowns();
     renderTable();
-console.log(students);
-console.log(schoolFeeSystem);
 </script>
 
 </body>
 </html>
-
-
-
