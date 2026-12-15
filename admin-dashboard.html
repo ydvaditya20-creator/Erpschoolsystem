@@ -129,22 +129,32 @@
 
 
 
+// 1. अपनी config फाइल से सीधे auth और db लें
 import { auth, db } from './firebase-config.js';
-        import { signOut, onAuthStateChanged ,getAuth} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-        import { getFirebase,doc, getDoc, collection, getDocs,doc,setDoc,updateDoc,addDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
-        
+// 2. Auth के ज़रूरी फंक्शन (v13.4.0 से)
+import { signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
-
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
+// 3. Firestore के ज़रूरी फंक्शन (बिना किसी डुप्लीकेट या गलत नाम के)
+import { 
+    doc, 
+    getDoc, 
+    collection, 
+    getDocs, 
+    setDoc, 
+    updateDoc, 
+    addDoc 
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
 let allClassesList = [];
 
-// 1. Admin Security Check
+// Admin Security Check
 onAuthStateChanged(auth, async (user) => {
-    if (!user) return window.location.href = "index.html";
+    if (!user) {
+        window.location.href = "index.html";
+        return;
+    }
+    
     const userDoc = await getDoc(doc(db, "users", user.uid));
     if (!userDoc.exists() || userDoc.data().role !== "admin") {
         alert("आपको इस पेज की अनुमति नहीं है!");
@@ -160,6 +170,7 @@ async function loadDashboardData() {
     await loadStudents();
     await loadNotices();
 }
+
 
 // 2. Users लोड करें और Overview गिनती अपडेट करें
 async function loadUsers() {
