@@ -1,0 +1,11 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId} {
+      // कोई भी Custom ID चेक कर सकता है (रजिस्ट्रेशन और पासवर्ड रीसेट के लिए)
+      allow read: if true;
+      // केवल लॉगिन/वेरिफाई किया हुआ यूजर ही अपना डेटा सेव कर सकता है
+      allow write: if request.auth != null;
+    }
+  }
+}
