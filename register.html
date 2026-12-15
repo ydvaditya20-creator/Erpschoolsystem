@@ -165,7 +165,7 @@ document.getElementById('register-btn').onclick = async () => {
         const uid = res.user.uid; // Yeh user ki asli unique ID hai
 
         // 2. Main 'users' collection mein UID ke naam se document banayein
-        await setDoc(doc(db, "users", uid), {
+        await setDoc(doc(db, "users", customid), {
             uid: uid,
             customId: customId,
             phone: phone || "",
@@ -175,7 +175,7 @@ document.getElementById('register-btn').onclick = async () => {
 
         // 3. Role ke hisaab se alag collection mein data set banayein
         if (role === "student") {
-            await setDoc(doc(db, "students", uid), {
+            await setDoc(doc(db, "students", customid), {
                 uid: uid,
                 customId: customId,
                 class: "",        // Baad mein profile se update kar sakte hain
@@ -183,7 +183,7 @@ document.getElementById('register-btn').onclick = async () => {
                 feesPaid: false
             });
         } else if (role === "teacher") {
-            await setDoc(doc(db, "teachers", uid), {
+            await setDoc(doc(db, "teachers", customid), {
                 uid: uid,
                 customId: customId,
                 subject: "",
